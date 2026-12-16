@@ -96,11 +96,39 @@
     }
     .ref-add:hover, .side.dragging .ref-add { border-color: var(--faint); color: var(--text); }
     .side.dragging .ref-add { background: var(--surface); }
+    .ref-add.ref-cam { flex: .75; }
     .ref-add.compact { flex: none; width: 64px; }
     .ref-add.compact .ref-add-text { display: none; }
+    .ref-add-text { text-align: left; line-height: 1.35; }
     .ref-add-text small { display: block; color: var(--faint); font-size: 12px; }
     .locked-refs .ref button { display: none; }
     .locked-refs .ref-add { opacity: .35; pointer-events: none; }
+
+    /* Camera dialog (same flow as Print Gakuen: live mirrored preview → capture → retake / use) */
+    dialog.cam {
+      padding: 0; border: 1px solid var(--line); border-radius: 24px;
+      background: var(--surface); color: var(--text);
+      width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: hidden;
+    }
+    dialog.cam::backdrop { background: rgba(0, 0, 0, .65); backdrop-filter: blur(4px); }
+    .cam-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; }
+    .cam-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .cam-close {
+      width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer;
+      background: var(--surface-2); color: var(--muted); display: grid; place-items: center;
+    }
+    .cam-close:hover { color: var(--text); }
+    .cam-stage { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 62vh; background: #000; }
+    .cam-stage video, .cam-stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .cam-stage video { object-fit: cover; transform: scaleX(-1); transition: opacity .25s ease; }
+    .cam-stage img { object-fit: contain; }
+    .cam-msg {
+      position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 6px;
+      padding: 24px; text-align: center; color: var(--muted); font-size: 14px;
+    }
+    .cam-msg.error { color: var(--danger); }
+    .cam-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 20px; }
+    .cam-actions .btn { width: auto; min-width: 120px; }
 
     .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
     .chip {
@@ -220,6 +248,10 @@
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
             <span class="ref-add-text">Add image<small>Drop or paste works too</small></span>
           </button>
+          <button type="button" class="ref-add ref-cam" id="refCam" aria-label="Take a photo with your camera">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 6.2c0-.9.7-1.6 1.6-1.6h1.8l1.2-1.8h3.8l1.2 1.8h1.8c.9 0 1.6.7 1.6 1.6v7c0 .9-.7 1.6-1.6 1.6H4.1c-.9 0-1.6-.7-1.6-1.6z"/><circle cx="9" cy="9.6" r="2.7"/></svg>
+            <span class="ref-add-text">Take photo<small>Use your camera</small></span>
+          </button>
         </div>
         <input type="file" id="refInput" class="sr-only" accept="image/png,image/jpeg,image/webp" multiple tabindex="-1">
       </div>
@@ -264,13 +296,33 @@
     </section>
   </div>
 
+  <dialog class="cam" id="camDialog" aria-labelledby="camTitle">
+    <div class="cam-head">
+      <h2 id="camTitle">Take a photo</h2>
+      <button type="button" class="cam-close" id="camClose" aria-label="Close camera">
+        <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+      </button>
+    </div>
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <img id="camShot" class="hidden" alt="Captured photo">
+      <div class="cam-msg" id="camMsg" role="status" aria-live="polite"></div>
+    </div>
+    <div class="cam-actions">
+      <button type="button" class="btn" id="camRetake">Retake</button>
+      <button type="button" class="btn primary" id="camUse">Use photo</button>
+      <button type="button" class="btn primary" id="camRetry">Try again</button>
+      <button type="button" class="btn primary" id="camShoot">Take photo</button>
+    </div>
+  </dialog>
+
   <script>
     const $ = (id) => document.getElementById(id);
     const promptEl = $('prompt'), sizeEl = $('size'), qualityEl = $('quality'), passcodeEl = $('passcode');
     const generateBtn = $('generateBtn'), hintEl = $('hint'), statusEl = $('status');
     const panelEl = $('panel'), frameEl = $('frame'), boxEl = $('box'), sideEl = $('side');
     const imgEl = $('resultImg'), metaEl = $('meta'), revisedEl = $('revised');
-    const refRow = $('refRow'), refAdd = $('refAdd'), refInput = $('refInput');
+    const refRow = $('refRow'), refAdd = $('refAdd'), refCam = $('refCam'), refInput = $('refInput');
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
     const RATIOS = { auto: 1, '1024x1024': 1, '1536x1024': 1.5, '1024x1536': 2 / 3 };
@@ -438,9 +490,23 @@
         });
         refRow.insertBefore(el, refAdd);
       });
-      refAdd.classList.toggle('compact', refs.length > 0);
-      refAdd.classList.toggle('hidden', refs.length >= maxRefs);
+      for (const tile of [refAdd, refCam]) {
+        tile.classList.toggle('compact', refs.length > 0);
+        tile.classList.toggle('hidden', refs.length >= maxRefs);
+      }
       $('refsCount').textContent = `${refs.length} / ${maxRefs}`;
+    }
+
+    // Adds one already-downscaled data URL; returns false if it doesn't fit.
+    function addRefDataUrl(dataUrl) {
+      if (refs.length >= maxRefs) { setHint(`You can attach up to ${maxRefs} reference images.`, true); return false; }
+      if (totalRefBytes() + dataUrl.length > REQUEST_BUDGET) {
+        setHint('These images are too large to send together. Remove one and try again.', true);
+        return false;
+      }
+      refs.push({ id: Math.random().toString(36).slice(2), dataUrl });
+      renderRefs();
+      return true;
     }
 
     function downscale(file) {
@@ -470,18 +536,102 @@
       if (room <= 0) { setHint(`You can attach up to ${maxRefs} reference images.`, true); return; }
       for (const f of list.slice(0, room)) {
         try {
-          const dataUrl = await downscale(f);
-          if (totalRefBytes() + dataUrl.length > REQUEST_BUDGET) {
-            setHint('These images are too large to send together. Remove one and try again.', true);
-            break;
-          }
-          refs.push({ id: Math.random().toString(36).slice(2), dataUrl });
+          if (!addRefDataUrl(await downscale(f))) break;
         } catch (err) { setHint(err.message, true); }
       }
       if (list.length > room) setHint(`Only ${maxRefs} reference images fit. Extra files were skipped.`, true);
-      renderRefs();
     }
 
+    /* ---------- Camera capture ---------- */
+    const Camera = (() => {
+      const dlg = $('camDialog'), video = $('camVideo'), shot = $('camShot'), msg = $('camMsg');
+      const btn = { shoot: $('camShoot'), retake: $('camRetake'), use: $('camUse'), retry: $('camRetry') };
+      let stream = null, captured = null;
+
+      // mode: loading | live | captured | error
+      function view(mode, text = '') {
+        video.classList.toggle('hidden', mode === 'captured' || mode === 'error');
+        video.style.opacity = mode === 'live' ? '1' : '0';
+        shot.classList.toggle('hidden', mode !== 'captured');
+        msg.classList.toggle('hidden', mode !== 'loading' && mode !== 'error');
+        msg.classList.toggle('error', mode === 'error');
+        msg.textContent = text;
+        btn.shoot.classList.toggle('hidden', mode === 'captured' || mode === 'error');
+        btn.shoot.disabled = mode !== 'live';
+        btn.retake.classList.toggle('hidden', mode !== 'captured');
+        btn.use.classList.toggle('hidden', mode !== 'captured');
+        btn.retry.classList.toggle('hidden', mode !== 'error');
+      }
+
+      function stop() {
+        stream?.getTracks().forEach((t) => t.stop());
+        stream = null;
+        video.srcObject = null;
+      }
+
+      function errorText(err) {
+        switch (err?.name) {
+          case 'NotAllowedError': return 'Camera access is blocked. Allow it in your browser settings, then try again.';
+          case 'NotFoundError':
+          case 'OverconstrainedError': return 'No camera was found.';
+          case 'NotReadableError': return 'The camera is being used by another app. Close it and try again.';
+          default: return 'The camera could not start.';
+        }
+      }
+
+      async function start() {
+        stop();
+        view('loading', 'Starting camera…');
+        if (!navigator.mediaDevices?.getUserMedia) {
+          view('error', window.isSecureContext ? 'This browser cannot use a camera.' : 'The camera only works on an https:// page.');
+          return;
+        }
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } },
+            audio: false,
+          });
+          if (!dlg.open) { s.getTracks().forEach((t) => t.stop()); return; } // closed while waiting
+          stream = s;
+          video.srcObject = stream;
+          await video.play().catch(() => {});
+          view('live');
+        } catch (err) {
+          view('error', errorText(err));
+        }
+      }
+
+      function capture() {
+        const w = video.videoWidth, h = video.videoHeight;
+        if (!w || !h) return;
+        // Full, un-mirrored frame (the preview is mirrored only for display), downscaled like uploads
+        const s = Math.min(1, REF_MAX_SIDE / Math.max(w, h));
+        const c = document.createElement('canvas');
+        c.width = Math.round(w * s); c.height = Math.round(h * s);
+        c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+        captured = c.toDataURL('image/jpeg', 0.88);
+        shot.src = captured;
+        view('captured');
+      }
+
+      btn.shoot.addEventListener('click', capture);
+      btn.retake.addEventListener('click', () => { captured = null; view('live'); video.play().catch(() => {}); });
+      btn.use.addEventListener('click', () => { if (captured) addRefDataUrl(captured); dlg.close(); });
+      btn.retry.addEventListener('click', start);
+      $('camClose').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // click on backdrop
+      dlg.addEventListener('close', () => { stop(); captured = null; shot.removeAttribute('src'); refCam.focus(); });
+
+      return {
+        open() {
+          if (state !== 'idle' || refs.length >= maxRefs) return;
+          dlg.showModal();
+          start();
+        },
+      };
+    })();
+
+    refCam.addEventListener('click', () => Camera.open());
     refAdd.addEventListener('click', () => refInput.click());
     refInput.addEventListener('change', () => { addRefFiles(refInput.files); refInput.value = ''; });
     promptEl.addEventListener('paste', (e) => {
