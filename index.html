@@ -1,1285 +1,635 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Japanese Listening Practice</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
-        
-        :root {
-            --bg-gradient: linear-gradient(135deg, #2b0f3a 0%, #4c1d95 100%);
-            --card-bg: rgba(255, 255, 255, 0.1);
-            --text-color: #ffffff;
-            --accent-color: #c4b5fd;
-            --highlight-color: #34d399;
-            --wrong-color: #f87171;
-        }
-        
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Poppins', sans-serif;
-            background: var(--bg-gradient);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: var(--text-color);
-            padding: 20px;
-        }
-        
-        #app {
-            width: 90%;
-            max-width: 600px;
-            background: rgba(0, 0, 0, 0.2);
-            backdrop-filter: blur(10px);
-            border-radius: 24px;
-            padding: 2rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            position: relative;
-        }
-        
-        h1 {
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 0.5rem;
-            font-size: 1.5rem;
-        }
-        
-        .status-pill {
-            display: inline-block;
-            padding: 5px 15px;
-            border-radius: 50px;
-            background: rgba(255,255,255,0.15);
-            font-size: 0.8rem;
-            margin-bottom: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-            color: var(--accent-color);
-        }
-        
-        .question-display {
-            background: rgba(196, 181, 253, 0.1);
-            border: 2px solid rgba(196, 181, 253, 0.3);
-            border-radius: 16px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            min-height: 80px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            transition: all 0.3s ease;
-        }
-        
-        .question-display.active {
-            background: rgba(196, 181, 253, 0.2);
-            border-color: var(--accent-color);
-            box-shadow: 0 0 20px rgba(196, 181, 253, 0.2);
-        }
-        
-        .question-label {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: rgba(255, 255, 255, 0.5);
-            margin-bottom: 0.5rem;
-        }
-        
-        .question-text {
-            font-family: 'Noto Sans JP', sans-serif;
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--text-color);
-            line-height: 1.5;
-            letter-spacing: 2px;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        }
-        
-        .question-text.small {
-            font-size: 1.5rem;
-        }
-        
-        .question-romaji {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.6);
-            margin-top: 0.5rem;
-            font-style: italic;
-        }
-        
-        .settings-panel {
-            background: rgba(0,0,0,0.3);
-            border-radius: 16px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            max-height: 500px;
-            overflow-y: auto;
-        }
-        
-        .settings-section {
-            margin-bottom: 1.5rem;
-            text-align: left;
-        }
-        
-        .settings-title {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--accent-color);
-            margin-bottom: 0.5rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .checkbox-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            background: rgba(255,255,255,0.05);
-            padding: 5px 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.2s;
-            flex: 0 0 calc(50% - 0.25rem);
-        }
-        
-        .checkbox-item.full-width {
-            flex: 0 0 100%;
-            background: rgba(196, 181, 253, 0.1);
-            border: 1px solid rgba(196, 181, 253, 0.3);
-        }
-        
-        .checkbox-item:hover {
-            background: rgba(255,255,255,0.1);
-        }
-        
-        .checkbox-item input[type="checkbox"] {
-            margin-right: 8px;
-            cursor: pointer;
-        }
-        
-        .checkbox-item label {
-            cursor: pointer;
-            font-size: 0.9rem;
-            user-select: none;
-        }
-        
-        .range-input {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-            margin-bottom: 0.5rem;
-        }
-        
-        .range-input input[type="number"] {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: white;
-            padding: 5px 10px;
-            border-radius: 8px;
-            width: 80px;
-            font-family: 'Poppins', sans-serif;
-        }
-        
-        .voice-selector {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-        
-        .voice-selector select {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: white;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-family: 'Poppins', sans-serif;
-            cursor: pointer;
-            font-size: 0.9rem;
-        }
-        
-        .voice-selector select option {
-            background: #2b0f3a;
-            color: white;
-        }
-        
-        .voice-controls {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-            margin-top: 0.5rem;
-        }
-        
-        .test-voice-btn {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: var(--accent-color);
-            padding: 5px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            transition: background 0.2s;
-        }
-        
-        .test-voice-btn:hover {
-            background: rgba(255,255,255,0.2);
-        }
-        
-        .speed-control {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        
-        .speed-control input[type="range"] {
-            width: 100px;
-        }
-        
-        .speed-control span {
-            font-size: 0.8rem;
-            min-width: 35px;
-        }
-        
-        .audio-visual {
-            height: 60px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 5px;
-            margin-bottom: 1.5rem;
-        }
-        
-        .bar {
-            width: 6px;
-            background: var(--accent-color);
-            border-radius: 5px;
-            height: 10px;
-            transition: height 0.2s ease;
-        }
-        
-        .playing .bar {
-            animation: bounce 1s infinite ease-in-out;
-        }
-        
-        .playing .bar:nth-child(2) { animation-delay: 0.1s; }
-        .playing .bar:nth-child(3) { animation-delay: 0.2s; }
-        .playing .bar:nth-child(4) { animation-delay: 0.3s; }
-        .playing .bar:nth-child(5) { animation-delay: 0.4s; }
-        
-        @keyframes bounce {
-            0%, 100% { height: 10px; opacity: 0.5; }
-            50% { height: 40px; opacity: 1; }
-        }
-        
-        .options-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-            opacity: 0.5;
-            transition: opacity 0.5s;
-        }
-        
-        .options-grid.active {
-            opacity: 1;
-        }
-        
-        .option-card {
-            background: var(--card-bg);
-            padding: 15px;
-            border-radius: 12px;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            border: 1px solid transparent;
-            position: relative;
-        }
-        
-        .option-label {
-            position: absolute;
-            top: 5px;
-            left: 10px;
-            font-size: 0.8rem;
-            color: var(--accent-color);
-            font-weight: 600;
-        }
-        
-        .option-card.correct {
-            background: rgba(52, 211, 153, 0.2);
-            border-color: var(--highlight-color);
-            color: var(--highlight-color);
-            transform: scale(1.05);
-            box-shadow: 0 0 15px rgba(52, 211, 153, 0.3);
-        }
-        
-        .timer-container {
-            width: 100%;
-            height: 4px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 2px;
-            margin-top: 20px;
-            overflow: hidden;
-        }
-        
-        .timer-bar {
-            height: 100%;
-            width: 0%;
-            background: var(--accent-color);
-            transition: width 0.1s linear;
-        }
-        
-        .controls {
-            margin-top: 2rem;
-        }
-        
-        button {
-            background: var(--accent-color);
-            color: #2b0f3a;
-            border: none;
-            padding: 12px 30px;
-            font-size: 1rem;
-            font-weight: 700;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            margin: 5px;
-        }
-        
-        button:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-        }
-        
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        button.stop-btn {
-            background: transparent;
-            border: 1px solid rgba(255,255,255,0.3);
-            color: rgba(255,255,255,0.7);
-            padding: 8px 20px;
-        }
-        
-        .hidden {
-            display: none;
-        }
-        
-        .quiz-info {
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.6);
-            margin-top: 1rem;
-        }
-        
-        .note-text {
-            font-size: 0.7rem;
-            color: rgba(255,255,255,0.4);
-            margin-top: 0.2rem;
-            font-style: italic;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Image generation demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --surface: #131314;
+      --surface-2: #1e1f21;
+      --line: #26272a;
+      --text: #ececee;
+      --muted: #8f9096;
+      --faint: #5e5f66;
+      --focus: #8a8cff;
+      --danger: #ff8a8a;
+      --page-h: 100vh;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Geist', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Two columns, fixed height: nothing on the right moves when content on the left changes */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+      gap: 20px;
+      height: var(--page-h);
+      min-height: 600px;
+      padding: 20px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Left: prompt panel */
+    .side { display: flex; flex-direction: column; min-height: 0; padding: 8px 4px; overflow-y: auto; }
+    header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 28px; }
+    .brand { font-weight: 600; letter-spacing: -0.01em; }
+    .model { color: var(--muted); font-size: 13px; }
+    .model b { color: var(--text); font-weight: 500; }
+
+    .field-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .prompt-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 16px;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .prompt-box:focus-within { border-color: #3a3b40; }
+    .prompt-box.locked { background: transparent; border-style: dashed; }
+    textarea {
+      display: block; width: 100%; height: 150px;
+      background: none; border: none; outline: none; resize: none;
+      color: var(--text); font: inherit; font-size: 16px; line-height: 1.55; padding: 0;
+    }
+    textarea::placeholder { color: var(--faint); }
+    textarea[readonly] { color: var(--muted); }
+    .count { text-align: right; font-size: 12px; color: var(--faint); margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+    /* Reference images: fixed-height row so adding or removing never shifts the layout */
+    .refs { margin-top: 16px; }
+    .refs-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .refs-head .field-label { margin-bottom: 8px; }
+    .refs-count { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+    .ref-row { display: flex; gap: 8px; height: 64px; }
+    .ref {
+      position: relative; width: 64px; height: 64px; flex: none;
+      border-radius: 12px; overflow: hidden; background: var(--surface-2);
+    }
+    .ref img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ref button {
+      position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%;
+      border: none; background: rgba(0,0,0,.65); color: #fff; cursor: pointer;
+      display: grid; place-items: center; padding: 0;
+    }
+    .ref-add {
+      flex: 1; min-width: 64px; height: 64px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      border: 1px dashed var(--line); border-radius: 12px; background: transparent;
+      color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .ref-add:hover, .side.dragging .ref-add { border-color: var(--faint); color: var(--text); }
+    .side.dragging .ref-add { background: var(--surface); }
+    .ref-add.compact { flex: none; width: 64px; }
+    .ref-add.compact .ref-add-text { display: none; }
+    .ref-add-text small { display: block; color: var(--faint); font-size: 12px; }
+    .locked-refs .ref button { display: none; }
+    .locked-refs .ref-add { opacity: .35; pointer-events: none; }
+
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .chip {
+      appearance: none; -webkit-appearance: none; width: 100%;
+      background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%238f9096' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center;
+      border: 1px solid transparent; border-radius: 12px;
+      color: var(--text); font: inherit; font-size: 14px;
+      padding: 10px 34px 10px 14px; cursor: pointer;
+    }
+    .chip:disabled { opacity: .45; cursor: default; }
+    input.chip { background-image: none; padding-right: 14px; cursor: text; margin-top: 10px; }
+    input.chip::placeholder { color: var(--faint); }
+
+    /* The generate button and the post-result actions share one slot */
+    .slot { margin-top: 18px; min-height: 48px; }
+    .btn {
+      font: inherit; font-size: 15px; font-weight: 500; text-align: center; text-decoration: none;
+      border-radius: 14px; padding: 12px 18px; cursor: pointer; border: 1px solid var(--line);
+      background: transparent; color: var(--text); display: block; width: 100%; white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, opacity .2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--faint); }
+    .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn.primary:hover:not(:disabled) { background: #fff; }
+    .btn:disabled { opacity: .3; cursor: default; }
+    .actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+    .hint { margin-top: 10px; font-size: 12.5px; color: var(--faint); min-height: 19px; }
+    .hint.error { color: var(--danger); font-size: 13.5px; }
+    .revised { margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+    /* Right: fixed image panel */
+    .canvas-panel {
+      position: relative;
+      display: grid;
+      grid-template-rows: 24px minmax(0, 1fr) 20px;
+      gap: 16px;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px 22px;
+    }
+    .status { display: flex; align-items: center; gap: 10px; font-size: 14px; white-space: nowrap; overflow: hidden; }
+    .status .elapsed { color: var(--faint); font-variant-numeric: tabular-nums; }
+    .orbit { width: 16px; height: 16px; position: relative; flex: none; }
+    .orbit i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--text); animation: orbit 1.4s ease-in-out infinite; }
+    .orbit i:nth-child(1) { left: 1px;  top: 4px; }
+    .orbit i:nth-child(2) { left: 6px;  top: 7px;  animation-delay: .18s; }
+    .orbit i:nth-child(3) { left: 11px; top: 10px; animation-delay: .36s; }
+    @keyframes orbit { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+
+    .frame { position: relative; min-height: 0; }
+    .empty {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      color: var(--faint); font-size: 14px; text-align: center; padding: 24px;
+      transition: opacity .3s ease;
+    }
+    .box { position: absolute; transition: left .5s cubic-bezier(.2,.7,.2,1), top .5s cubic-bezier(.2,.7,.2,1), width .5s cubic-bezier(.2,.7,.2,1), height .5s cubic-bezier(.2,.7,.2,1); }
+    .box canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      mix-blend-mode: screen; /* black in the canvas = transparent over the panel */
+      opacity: 0; transform: scale(.97);
+      transition: opacity .6s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+    }
+    .box img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+      border-radius: 18px;
+      opacity: 0; filter: blur(24px) saturate(1.4); transform: scale(1.02);
+      transition: opacity .9s ease, filter 1.2s ease, transform 1.2s cubic-bezier(.2,.7,.2,1);
+    }
+    [data-phase="loading"] .box canvas { opacity: 1; transform: none; }
+    [data-phase="done"] .box img { opacity: 1; filter: none; transform: none; }
+    [data-phase="loading"] .empty, [data-phase="done"] .empty { opacity: 0; }
+
+    .meta { display: flex; gap: 16px; color: var(--faint); font-size: 12.5px; white-space: nowrap; overflow: hidden; }
+
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Narrow screens: stack, with a fixed square image area */
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; height: auto; min-height: 0; padding: 16px; }
+      .side { overflow: visible; }
+      .canvas-panel { grid-template-rows: 24px auto 20px; padding: 14px; }
+      .frame { aspect-ratio: 1; }
+      textarea { height: 110px; }
+      header { margin-bottom: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .orbit i { animation: none; opacity: .7; }
+      .box, .box canvas, .box img { transition-duration: .01s; }
+    }
+  </style>
 </head>
 <body>
-    <div id="app">
-        <div class="status-pill" id="status-text">Ready</div>
-        <h1>Japanese Listening Practice</h1>
-        
-        <div class="settings-panel" id="settings-panel">
-            <div class="settings-section">
-                <div class="settings-title">Voice Settings</div>
-                
-                <div class="voice-selector">
-                    <label for="jp-voice">Japanese Voice:</label>
-                    <select id="jp-voice">
-                        <option value="">Loading voices...</option>
-                    </select>
-                    <div class="voice-controls">
-                        <button class="test-voice-btn" onclick="testVoice('jp')">Test JP</button>
-                        <div class="speed-control">
-                            <span>Speed:</span>
-                            <input type="range" id="jp-speed" min="0.5" max="1.5" step="0.1" value="0.9">
-                            <span id="jp-speed-value">0.9x</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="voice-selector">
-                    <label for="en-voice">English Voice:</label>
-                    <select id="en-voice">
-                        <option value="">Loading voices...</option>
-                    </select>
-                    <div class="voice-controls">
-                        <button class="test-voice-btn" onclick="testVoice('en')">Test EN</button>
-                        <div class="speed-control">
-                            <span>Speed:</span>
-                            <input type="range" id="en-speed" min="0.5" max="1.5" step="0.1" value="1.1">
-                            <span id="en-speed-value">1.1x</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="settings-section">
-                <div class="settings-title">Quiz Options</div>
-                <div class="checkbox-group">
-                    <div class="checkbox-item full-width">
-                        <input type="checkbox" id="read-options" checked>
-                        <label for="read-options">Read answer options aloud (uncheck to skip reading options)</label>
-                    </div>
-                </div>
-                <div class="note-text">When unchecked, options will be shown silently. The answer will always be announced.</div>
-            </div>
-            
-            <div class="settings-section">
-                <div class="settings-title">Practice Types</div>
-                <div class="checkbox-group">
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-basic" checked>
-                        <label for="type-basic">Basic Numbers</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-date">
-                        <label for="type-date">Date (Month + Day)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-fulldate">
-                        <label for="type-fulldate">Full Date (Y/M/D)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-time">
-                        <label for="type-time">Time (Hour:Min)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-counter-generic">
-                        <label for="type-counter-generic">Generic Counter (つ)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-counter-people">
-                        <label for="type-counter-people">People Counter (人)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-counter-hon">
-                        <label for="type-counter-hon">Cylindrical (本)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-counter-satsu">
-                        <label for="type-counter-satsu">Books (冊)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-counter-kai">
-                        <label for="type-counter-kai">Times (回)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-weekday">
-                        <label for="type-weekday">Day of Week</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-age">
-                        <label for="type-age">Age (歳)</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="type-month">
-                        <label for="type-month">Months Only</label>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="settings-section">
-                <div class="settings-title">Number Range (for Basic Numbers)</div>
-                <div class="range-input">
-                    <span>From:</span>
-                    <input type="number" id="range-min" value="0" min="0">
-                    <span>To:</span>
-                    <input type="number" id="range-max" value="10000" min="1">
-                </div>
-            </div>
-            
-            <div class="settings-section">
-                <div class="settings-title">Settings</div>
-                <div class="range-input">
-                    <span>Think Time (seconds):</span>
-                    <input type="number" id="think-time" value="4" min="1" max="10">
-                </div>
-            </div>
+  <div class="layout">
+    <aside class="side" id="side">
+      <header>
+        <span class="brand">Image lab</span>
+        <span class="model">Model <b id="modelName">loading</b></span>
+      </header>
+
+      <label class="field-label" for="prompt">Prompt</label>
+      <div class="prompt-box" id="promptBox">
+        <textarea id="prompt" maxlength="4000" placeholder="A lighthouse on a cliff at golden hour, painted in thick oils"></textarea>
+        <div class="count"><span id="count">0</span> / 4000</div>
+      </div>
+
+      <div class="refs" id="refs">
+        <div class="refs-head">
+          <span class="field-label">Reference images</span>
+          <span class="refs-count" id="refsCount">0 / 4</span>
         </div>
-        
-        <div class="question-display hidden" id="question-display">
-            <div class="question-label" id="question-type">Japanese Text</div>
-            <div class="question-text" id="question-text">--</div>
-            <div class="question-romaji hidden" id="question-romaji"></div>
+        <div class="ref-row" id="refRow">
+          <button type="button" class="ref-add" id="refAdd" aria-label="Add reference image">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+            <span class="ref-add-text">Add image<small>Drop or paste works too</small></span>
+          </button>
         </div>
-        
-        <div class="audio-visual hidden" id="visualizer">
-            <div class="bar"></div>
-            <div class="bar"></div>
-            <div class="bar"></div>
-            <div class="bar"></div>
-            <div class="bar"></div>
+        <input type="file" id="refInput" class="sr-only" accept="image/png,image/jpeg,image/webp" multiple tabindex="-1">
+      </div>
+
+      <div class="options">
+        <select class="chip" id="size" aria-label="Size">
+          <option value="auto">Auto size</option>
+          <option value="1024x1024">Square</option>
+          <option value="1536x1024">Landscape</option>
+          <option value="1024x1536">Portrait</option>
+        </select>
+        <select class="chip" id="quality" aria-label="Quality">
+          <option value="auto">Auto quality</option>
+          <option value="low">Low quality</option>
+          <option value="medium">Medium quality</option>
+          <option value="high">High quality</option>
+        </select>
+      </div>
+      <input class="chip hidden" id="passcode" type="password" placeholder="Demo passcode" aria-label="Demo passcode" autocomplete="off">
+
+      <div class="slot">
+        <button class="btn primary" id="generateBtn" disabled>Generate image</button>
+        <div class="actions hidden" id="actions">
+          <a class="btn" id="downloadBtn" href="#" download="generated.png">Download</a>
+          <button class="btn primary" id="newBtn">Create new image</button>
         </div>
-        
-        <div class="options-grid hidden" id="options-container">
-            <div class="option-card" id="opt-0">
-                <span class="option-label">A</span>
-                <span class="option-text">--</span>
-            </div>
-            <div class="option-card" id="opt-1">
-                <span class="option-label">B</span>
-                <span class="option-text">--</span>
-            </div>
-            <div class="option-card" id="opt-2">
-                <span class="option-label">C</span>
-                <span class="option-text">--</span>
-            </div>
-            <div class="option-card" id="opt-3">
-                <span class="option-label">D</span>
-                <span class="option-text">--</span>
-            </div>
+      </div>
+      <div class="hint" id="hint" role="status" aria-live="polite"></div>
+      <div class="revised hidden" id="revised"></div>
+    </aside>
+
+    <section class="canvas-panel" id="panel" data-phase="idle" aria-label="Generated image">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="frame" id="frame">
+        <div class="empty" id="empty">Your image will appear here</div>
+        <div class="box" id="box">
+          <canvas id="dots" aria-hidden="true"></canvas>
+          <img id="resultImg" alt="">
         </div>
-        
-        <div class="timer-container hidden" id="timer-container">
-            <div class="timer-bar" id="timer-bar"></div>
-        </div>
-        
-        <div class="controls">
-            <button id="start-btn">Start Practice</button>
-            <button class="stop-btn hidden" id="stop-btn">Stop</button>
-        </div>
-        
-        <div class="quiz-info" id="quiz-info"></div>
-    </div>
-    
-    <script>
-        // Configuration
-        const LANG_JP = 'ja-JP';
-        const LANG_EN = 'en-US';
-        
-        // State
-        let isRunning = false;
-        let currentUtterance = null;
-        let waitTimeMs = 4000;
-        let availableVoices = [];
-        let selectedJPVoice = null;
-        let selectedENVoice = null;
-        let jpSpeed = 0.9;
-        let enSpeed = 1.1;
-        let shouldReadOptions = true;
-        
-        // DOM Elements
-        const startBtn = document.getElementById('start-btn');
-        const stopBtn = document.getElementById('stop-btn');
-        const statusText = document.getElementById('status-text');
-        const visualizer = document.getElementById('visualizer');
-        const timerBar = document.getElementById('timer-bar');
-        const timerContainer = document.getElementById('timer-container');
-        const optionsContainer = document.getElementById('options-container');
-        const settingsPanel = document.getElementById('settings-panel');
-        const quizInfo = document.getElementById('quiz-info');
-        const jpVoiceSelect = document.getElementById('jp-voice');
-        const enVoiceSelect = document.getElementById('en-voice');
-        const jpSpeedSlider = document.getElementById('jp-speed');
-        const enSpeedSlider = document.getElementById('en-speed');
-        const jpSpeedValue = document.getElementById('jp-speed-value');
-        const enSpeedValue = document.getElementById('en-speed-value');
-        const questionDisplay = document.getElementById('question-display');
-        const questionText = document.getElementById('question-text');
-        const questionType = document.getElementById('question-type');
-        const questionRomaji = document.getElementById('question-romaji');
-        const readOptionsCheckbox = document.getElementById('read-options');
-        const optionCards = [
-            document.getElementById('opt-0'),
-            document.getElementById('opt-1'),
-            document.getElementById('opt-2'),
-            document.getElementById('opt-3')
-        ];
-        
-        // Initialize voices
-        function loadVoices() {
-            availableVoices = window.speechSynthesis.getVoices();
-            
-            // Clear existing options
-            jpVoiceSelect.innerHTML = '<option value="">Default Japanese Voice</option>';
-            enVoiceSelect.innerHTML = '<option value="">Default English Voice</option>';
-            
-            // Group voices by language
-            const jpVoices = availableVoices.filter(voice => 
-                voice.lang.startsWith('ja') || voice.lang === 'ja-JP'
-            );
-            
-            const enVoices = availableVoices.filter(voice => 
-                voice.lang.startsWith('en')
-            );
-            
-            // Populate Japanese voices
-            jpVoices.forEach(voice => {
-                const option = document.createElement('option');
-                option.value = voice.name;
-                option.textContent = `${voice.name} (${voice.lang})`;
-                jpVoiceSelect.appendChild(option);
-            });
-            
-            // Populate English voices
-            enVoices.forEach(voice => {
-                const option = document.createElement('option');
-                option.value = voice.name;
-                option.textContent = `${voice.name} (${voice.lang})`;
-                enVoiceSelect.appendChild(option);
-            });
-            
-            // Restore saved preferences if any
-            const savedJPVoice = localStorage.getItem('jpVoice');
-            const savedENVoice = localStorage.getItem('enVoice');
-            const savedJPSpeed = localStorage.getItem('jpSpeed');
-            const savedENSpeed = localStorage.getItem('enSpeed');
-            const savedReadOptions = localStorage.getItem('readOptions');
-            
-            if (savedJPVoice) jpVoiceSelect.value = savedJPVoice;
-            if (savedENVoice) enVoiceSelect.value = savedENVoice;
-            if (savedJPSpeed) {
-                jpSpeedSlider.value = savedJPSpeed;
-                jpSpeedValue.textContent = `${savedJPSpeed}x`;
-                jpSpeed = parseFloat(savedJPSpeed);
-            }
-            if (savedENSpeed) {
-                enSpeedSlider.value = savedENSpeed;
-                enSpeedValue.textContent = `${savedENSpeed}x`;
-                enSpeed = parseFloat(savedENSpeed);
-            }
-            if (savedReadOptions !== null) {
-                readOptionsCheckbox.checked = savedReadOptions === 'true';
-                shouldReadOptions = savedReadOptions === 'true';
-            }
-        }
-        
-        // Load voices when they're ready
-        if (speechSynthesis.onvoiceschanged !== undefined) {
-            speechSynthesis.onvoiceschanged = loadVoices;
-        }
-        loadVoices();
-        
-        // Voice selection event listeners
-        jpVoiceSelect.addEventListener('change', (e) => {
-            const voiceName = e.target.value;
-            selectedJPVoice = availableVoices.find(v => v.name === voiceName) || null;
-            localStorage.setItem('jpVoice', voiceName);
+      </div>
+      <div class="meta" id="meta"></div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const promptEl = $('prompt'), sizeEl = $('size'), qualityEl = $('quality'), passcodeEl = $('passcode');
+    const generateBtn = $('generateBtn'), hintEl = $('hint'), statusEl = $('status');
+    const panelEl = $('panel'), frameEl = $('frame'), boxEl = $('box'), sideEl = $('side');
+    const imgEl = $('resultImg'), metaEl = $('meta'), revisedEl = $('revised');
+    const refRow = $('refRow'), refAdd = $('refAdd'), refInput = $('refInput');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+    const RATIOS = { auto: 1, '1024x1024': 1, '1536x1024': 1.5, '1024x1536': 2 / 3 };
+    const IDLE_HINT = `One image per prompt. ${isMac ? '⌘' : 'Ctrl'} Enter to generate.`;
+    const REF_MAX_SIDE = 1536;           // downscale references before upload
+    const REQUEST_BUDGET = 4 * 1024 * 1024; // Vercel caps request bodies at 4.5 MB
+
+    let modelName = 'the image model';
+    let maxRefs = 4;
+    let refs = []; // [{ id, dataUrl }]
+    let state = 'idle'; // idle | loading | done
+    let ratio = 1;
+    let timer = null;
+
+    /* ---------- Fit the image box inside the fixed frame ---------- */
+    function fitBox() {
+      const fw = frameEl.clientWidth, fh = frameEl.clientHeight;
+      if (!fw || !fh) return;
+      let w = fw, h = fw / ratio;
+      if (h > fh) { h = fh; w = fh * ratio; }
+      Object.assign(boxEl.style, { width: w + 'px', height: h + 'px', left: (fw - w) / 2 + 'px', top: (fh - h) / 2 + 'px' });
+    }
+    function setRatio(r) { ratio = r; fitBox(); }
+
+    /* ---------- RGB halftone loader (only runs while generating) ----------
+       Each dot is a triad of red, green and blue sub-dots. A smooth wave field is
+       computed per colour channel with a small offset, so where the channels agree
+       the dots read grey-white and where they split you get coloured fringes. */
+    const Dots = (() => {
+      const canvas = $('dots'), ctx = canvas.getContext('2d');
+      const field = document.createElement('canvas'), fctx = field.getContext('2d');
+      const PITCH = 6; // CSS px between triads
+      let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, img = null, pattern = null;
+      let raf = 0, start = 0, energy = 0, lastT = 6, running = false;
+
+      const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+      function makePattern() {
+        const P = Math.max(5, Math.round(PITCH * dpr));
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = P;
+        const t = tile.getContext('2d');
+        t.fillStyle = '#000'; t.fillRect(0, 0, P, P);
+        t.globalCompositeOperation = 'lighter';
+        const r = P * 0.23;
+        [['#ff0000', 0.3, 0.32], ['#00ff00', 0.72, 0.42], ['#0000ff', 0.42, 0.76]].forEach(([c, x, y]) => {
+          t.fillStyle = c; t.beginPath(); t.arc(x * P, y * P, r, 0, Math.PI * 2); t.fill();
         });
-        
-        enVoiceSelect.addEventListener('change', (e) => {
-            const voiceName = e.target.value;
-            selectedENVoice = availableVoices.find(v => v.name === voiceName) || null;
-            localStorage.setItem('enVoice', voiceName);
+        const p = ctx.createPattern(tile, 'repeat');
+        if (p.setTransform) p.setTransform(new DOMMatrix().rotate(-24));
+        return p;
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = boxEl.clientWidth; H = boxEl.clientHeight;
+        canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
+        cols = Math.max(1, Math.ceil(W / PITCH)); rows = Math.max(1, Math.ceil(H / PITCH));
+        field.width = cols; field.height = rows;
+        img = fctx.createImageData(cols, rows);
+        pattern = makePattern();
+        if (running) draw(lastT);
+      }
+
+      // Broad, slow folds (a couple of crests across the field)
+      // One broad diagonal fold (bottom-left to top-right) that sways and ripples
+      function wave(u, v, t, cx, cy) {
+        const warp = Math.sin(u * 3.1 - t * 0.6) * 0.18 + Math.sin(v * 2.3 + t * 0.45) * 0.14;
+        const d = (u + v - 1) + warp + Math.sin(t * 0.35) * 0.22;
+        const fold = Math.cos(d * 4);
+        const along = Math.sin((u - v) * 2.6 + t * 0.5) * 0.25 + Math.sin(Math.hypot(u - cx, v - cy) * 5 - t * 0.9) * 0.15;
+        return Math.min(1, Math.max(0, (fold * 0.8 + along + 0.6) / 1.6));
+      }
+
+      function draw(t) {
+        lastT = t;
+        if (!W || !H) return;
+        const d = img.data;
+        const min = Math.min(W, H), rad = min * 0.1, feather = Math.min(16, min * 0.04);
+        const bx = W / 2 - rad, by = H / 2 - rad;
+        const cx = 0.55 + 0.2 * Math.sin(t * 0.27), cy = 0.45 + 0.18 * Math.cos(t * 0.21);
+        // Per-channel offsets: red leads up-left, blue trails down-right
+        const OFF = [[-0.028, -0.03, -0.18], [0, 0, 0], [0.03, 0.026, 0.18]];
+        // Slow colour regions so one fringe colour dominates in different areas
+        for (let j = 0; j < rows; j++) {
+          const y = (j + 0.5) * (H / rows), v = y / H;
+          for (let i = 0; i < cols; i++) {
+            const x = (i + 0.5) * (W / cols), u = x / W;
+            const k = (j * cols + i) * 4;
+            const qx = Math.abs(x - W / 2) - bx, qy = Math.abs(y - H / 2) - by;
+            const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
+            const mask = smooth(0, feather, -sd) * energy;
+            if (mask <= 0) { d[k] = d[k + 1] = d[k + 2] = 0; d[k + 3] = 255; continue; }
+            for (let c = 0; c < 3; c++) {
+              const o = OFF[c];
+              const n = wave(u + o[0], v + o[1], t + o[2], cx, cy);
+              const band = smooth(0.46, 0.9, n);
+              d[k + c] = mask * (0.08 + 0.92 * band) * 200;
+            }
+            d[k + 3] = 255;
+          }
+        }
+        fctx.putImageData(img, 0, 0);
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'copy';
+        ctx.drawImage(field, 0, 0, canvas.width, canvas.height);
+        // Keep each channel only where its sub-dot is
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = pattern;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Soft glow between the dots, plus a faint grey plate in the rounded shape
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.2;
+        ctx.drawImage(field, 0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 0.05 * energy;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.roundRect(feather * dpr * 0.5, feather * dpr * 0.5, canvas.width - feather * dpr, canvas.height - feather * dpr, rad * dpr);
+        ctx.filter = `blur(${feather * dpr * 0.5}px)`;
+        ctx.fill();
+        ctx.filter = 'none';
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      function frame(now) {
+        energy += (1 - energy) * 0.05;
+        draw((now - start) / 1000);
+        raf = requestAnimationFrame(frame);
+      }
+
+      new ResizeObserver(resize).observe(boxEl);
+
+      return {
+        play() {
+          running = true;
+          resize();
+          if (reduceMotion) { energy = 1; draw(lastT); return; }
+          energy = 0;
+          start = performance.now() - lastT * 1000;
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(frame);
+        },
+        stop() { running = false; cancelAnimationFrame(raf); raf = 0; },
+        clear() { ctx.clearRect(0, 0, canvas.width, canvas.height); },
+      };
+    })();
+
+    /* ---------- Reference images ---------- */
+    function totalRefBytes() { return refs.reduce((n, r) => n + r.dataUrl.length, 0); }
+
+    function renderRefs() {
+      refRow.querySelectorAll('.ref').forEach((el) => el.remove());
+      refs.forEach((r, i) => {
+        const el = document.createElement('div');
+        el.className = 'ref';
+        el.innerHTML = `<img alt="Reference image ${i + 1}"><button type="button" aria-label="Remove reference image ${i + 1}"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l6 6M8 2l-6 6"/></svg></button>`;
+        el.querySelector('img').src = r.dataUrl;
+        el.querySelector('button').addEventListener('click', () => {
+          refs = refs.filter((x) => x.id !== r.id);
+          renderRefs();
         });
-        
-        // Speed control event listeners
-        jpSpeedSlider.addEventListener('input', (e) => {
-            jpSpeed = parseFloat(e.target.value);
-            jpSpeedValue.textContent = `${jpSpeed}x`;
-            localStorage.setItem('jpSpeed', jpSpeed);
+        refRow.insertBefore(el, refAdd);
+      });
+      refAdd.classList.toggle('compact', refs.length > 0);
+      refAdd.classList.toggle('hidden', refs.length >= maxRefs);
+      $('refsCount').textContent = `${refs.length} / ${maxRefs}`;
+    }
+
+    function downscale(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => {
+          const s = Math.min(1, REF_MAX_SIDE / Math.max(im.naturalWidth, im.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+          const cx = c.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); // flatten transparency for JPEG
+          cx.drawImage(im, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/jpeg', 0.88));
+        };
+        im.onerror = () => { URL.revokeObjectURL(url); reject(new Error(`${file.name || 'That file'} could not be read as an image.`)); };
+        im.src = url;
+      });
+    }
+
+    async function addRefFiles(files) {
+      if (state !== 'idle') return;
+      const list = [...files].filter((f) => /^image\/(png|jpe?g|webp)$/.test(f.type));
+      if (!list.length) { setHint('Reference images must be PNG, JPEG or WebP.', true); return; }
+      const room = maxRefs - refs.length;
+      if (room <= 0) { setHint(`You can attach up to ${maxRefs} reference images.`, true); return; }
+      for (const f of list.slice(0, room)) {
+        try {
+          const dataUrl = await downscale(f);
+          if (totalRefBytes() + dataUrl.length > REQUEST_BUDGET) {
+            setHint('These images are too large to send together. Remove one and try again.', true);
+            break;
+          }
+          refs.push({ id: Math.random().toString(36).slice(2), dataUrl });
+        } catch (err) { setHint(err.message, true); }
+      }
+      if (list.length > room) setHint(`Only ${maxRefs} reference images fit. Extra files were skipped.`, true);
+      renderRefs();
+    }
+
+    refAdd.addEventListener('click', () => refInput.click());
+    refInput.addEventListener('change', () => { addRefFiles(refInput.files); refInput.value = ''; });
+    promptEl.addEventListener('paste', (e) => {
+      const files = [...(e.clipboardData?.files || [])];
+      if (files.length) { e.preventDefault(); addRefFiles(files); }
+    });
+    let dragDepth = 0;
+    sideEl.addEventListener('dragenter', (e) => { if (state === 'idle' && e.dataTransfer?.types.includes('Files')) { dragDepth++; sideEl.classList.add('dragging'); } });
+    sideEl.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; sideEl.classList.remove('dragging'); } });
+    sideEl.addEventListener('dragover', (e) => { if (state === 'idle') e.preventDefault(); });
+    sideEl.addEventListener('drop', (e) => {
+      e.preventDefault(); dragDepth = 0; sideEl.classList.remove('dragging');
+      if (e.dataTransfer?.files?.length) addRefFiles(e.dataTransfer.files);
+    });
+
+    /* ---------- UI state ---------- */
+    function setHint(text, isError = false) {
+      hintEl.textContent = text;
+      hintEl.classList.toggle('error', isError);
+    }
+
+    function render() {
+      const locked = state !== 'idle';
+      panelEl.dataset.phase = state;
+      promptEl.readOnly = locked;
+      sizeEl.disabled = locked;
+      qualityEl.disabled = locked;
+      passcodeEl.disabled = locked;
+      $('refs').classList.toggle('locked-refs', locked);
+      $('promptBox').classList.toggle('locked', state === 'done');
+      generateBtn.classList.toggle('hidden', state === 'done');
+      $('actions').classList.toggle('hidden', state !== 'done');
+      generateBtn.disabled = state !== 'idle' || !promptEl.value.trim();
+      generateBtn.textContent = state === 'loading' ? 'Generating…' : 'Generate image';
+    }
+
+    promptEl.addEventListener('input', () => { $('count').textContent = promptEl.value.length; render(); });
+    promptEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); generate(); }
+    });
+    new ResizeObserver(fitBox).observe(frameEl);
+
+    try { passcodeEl.value = sessionStorage.getItem('demoPasscode') || ''; } catch {}
+
+    fetch('/api/generate')
+      .then((r) => r.json())
+      .then((info) => {
+        modelName = info.model || modelName;
+        maxRefs = info.maxRefs || maxRefs;
+        $('modelName').textContent = info.model || 'unknown';
+        passcodeEl.classList.toggle('hidden', !info.passcodeRequired);
+        renderRefs();
+      })
+      .catch(() => { $('modelName').textContent = 'unavailable'; });
+
+    function escapeHtml(s) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+    async function generate() {
+      if (state !== 'idle' || !promptEl.value.trim()) return;
+      state = 'loading';
+      setRatio(RATIOS[sizeEl.value]);
+      render();
+      setHint('');
+      metaEl.textContent = '';
+      revisedEl.classList.add('hidden');
+      Dots.play();
+
+      const started = Date.now();
+      const label = `<span class="orbit" aria-hidden="true"><i></i><i></i><i></i></span>Creating your image with ${escapeHtml(modelName)}`;
+      const tick = () => { statusEl.innerHTML = `${label} <span class="elapsed">${Math.floor((Date.now() - started) / 1000)}s</span>`; };
+      tick();
+      timer = setInterval(tick, 1000);
+
+      try { sessionStorage.setItem('demoPasscode', passcodeEl.value); } catch {}
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Demo-Passcode': passcodeEl.value },
+          body: JSON.stringify({
+            prompt: promptEl.value,
+            size: sizeEl.value,
+            quality: qualityEl.value,
+            images: refs.map((r) => r.dataUrl),
+          }),
         });
-        
-        enSpeedSlider.addEventListener('input', (e) => {
-            enSpeed = parseFloat(e.target.value);
-            enSpeedValue.textContent = `${enSpeed}x`;
-            localStorage.setItem('enSpeed', enSpeed);
+        const data = await res.json().catch(() => ({
+          error: res.status === 413 ? 'The reference images are too large to send. Remove one and try again.' : `The server returned ${res.status}.`,
+        }));
+        if (!res.ok) throw new Error(data.error || `The server returned ${res.status}.`);
+
+        await new Promise((resolve, reject) => {
+          imgEl.onload = resolve;
+          imgEl.onerror = () => reject(new Error('The image came back but could not be displayed.'));
+          imgEl.src = data.image;
         });
-        
-        // Read options checkbox listener
-        readOptionsCheckbox.addEventListener('change', (e) => {
-            shouldReadOptions = e.target.checked;
-            localStorage.setItem('readOptions', shouldReadOptions);
-        });
-        
-        // Test voice function
-        function testVoice(lang) {
-            window.speechSynthesis.cancel();
-            
-            if (lang === 'jp') {
-                const testText = 'こんにちは。テストです。123';
-                const voice = selectedJPVoice || availableVoices.find(v => v.lang.startsWith('ja'));
-                speakTest(testText, LANG_JP, jpSpeed, voice);
-            } else {
-                const testText = 'Hello. This is a test. One two three.';
-                const voice = selectedENVoice || availableVoices.find(v => v.lang.startsWith('en'));
-                speakTest(testText, LANG_EN, enSpeed, voice);
-            }
+
+        clearInterval(timer);
+        const secs = ((Date.now() - started) / 1000).toFixed(1);
+        if (imgEl.naturalWidth && imgEl.naturalHeight) setRatio(imgEl.naturalWidth / imgEl.naturalHeight);
+        imgEl.alt = promptEl.value.trim();
+        $('downloadBtn').href = data.image;
+        statusEl.textContent = '';
+
+        const bits = [data.model, `${secs}s`];
+        if (imgEl.naturalWidth) bits.push(`${imgEl.naturalWidth}×${imgEl.naturalHeight}`);
+        if (data.refsUsed) bits.push(`${data.refsUsed} reference${data.refsUsed > 1 ? 's' : ''}`);
+        const tokens = data.usage?.totalTokens ?? data.usage?.total_tokens;
+        if (tokens) bits.push(`${tokens.toLocaleString()} tokens`);
+        metaEl.innerHTML = bits.map((b) => `<span>${escapeHtml(String(b))}</span>`).join('');
+        if (data.revisedPrompt) {
+          revisedEl.textContent = `Revised prompt: ${data.revisedPrompt}`;
+          revisedEl.classList.remove('hidden');
         }
-        
-        function speakTest(text, lang, rate, voice) {
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = lang;
-            utterance.rate = rate;
-            if (voice) utterance.voice = voice;
-            
-            utterance.onstart = () => visualizer.classList.add('playing');
-            utterance.onend = () => visualizer.classList.remove('playing');
-            
-            window.speechSynthesis.speak(utterance);
-        }
-        
-        // Utility Functions
-        function getRandomInt(min, max) {
-            return Math.floor(Math.random() * (max - min + 1)) + min;
-        }
-        
-        function getOrdinal(n) {
-            const s = ["th","st","nd","rd"];
-            const v = n % 100;
-            return s[(v-20)%10] || s[v] || s[0];
-        }
-        
-        function shuffleArray(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-        }
-        
-        // Get enabled practice types
-        function getEnabledTypes() {
-            const types = [];
-            if (document.getElementById('type-basic').checked) types.push('basic');
-            if (document.getElementById('type-date').checked) types.push('date');
-            if (document.getElementById('type-fulldate').checked) types.push('fulldate');
-            if (document.getElementById('type-time').checked) types.push('time');
-            if (document.getElementById('type-counter-generic').checked) types.push('counter-generic');
-            if (document.getElementById('type-counter-people').checked) types.push('counter-people');
-            if (document.getElementById('type-counter-hon').checked) types.push('counter-hon');
-            if (document.getElementById('type-counter-satsu').checked) types.push('counter-satsu');
-            if (document.getElementById('type-counter-kai').checked) types.push('counter-kai');
-            if (document.getElementById('type-weekday').checked) types.push('weekday');
-            if (document.getElementById('type-age').checked) types.push('age');
-            if (document.getElementById('type-month').checked) types.push('month');
-            return types;
-        }
-        
-        // Question Generators
-        function generateBasicNumber() {
-            const min = parseInt(document.getElementById('range-min').value) || 0;
-            const max = parseInt(document.getElementById('range-max').value) || 10000;
-            const num = getRandomInt(min, max);
-            
-            return {
-                type: 'Basic Number',
-                jpText: num.toString(),
-                displayText: num.toString(),
-                answer: num.toString(),
-                distractors: generateNumberDistractors(num, min, max)
-            };
-        }
-        
-        function generateNumberDistractors(correct, min, max) {
-            const arr = [];
-            while (arr.length < 3) {
-                let val;
-                if (correct < 100) {
-                    val = getRandomInt(Math.max(min, correct - 20), Math.min(max, correct + 20));
-                } else {
-                    const variance = Math.floor(correct * 0.3);
-                    val = getRandomInt(Math.max(min, correct - variance), Math.min(max, correct + variance));
-                }
-                if (val !== correct && !arr.includes(val.toString())) {
-                    arr.push(val.toString());
-                }
-            }
-            return arr;
-        }
-        
-        function generateDate() {
-            const months = [
-                {num: 1, en: "January", jp: "1月"},
-                {num: 2, en: "February", jp: "2月"},
-                {num: 3, en: "March", jp: "3月"},
-                {num: 4, en: "April", jp: "4月"},
-                {num: 5, en: "May", jp: "5月"},
-                {num: 6, en: "June", jp: "6月"},
-                {num: 7, en: "July", jp: "7月"},
-                {num: 8, en: "August", jp: "8月"},
-                {num: 9, en: "September", jp: "9月"},
-                {num: 10, en: "October", jp: "10月"},
-                {num: 11, en: "November", jp: "11月"},
-                {num: 12, en: "December", jp: "12月"}
-            ];
-            
-            const mIndex = getRandomInt(0, 11);
-            const month = months[mIndex];
-            const maxDays = [31,28,31,30,31,30,31,31,30,31,30,31][mIndex];
-            const day = getRandomInt(1, maxDays);
-            
-            const jpText = `${month.jp}${day}日`;
-            const displayText = `${month.num}月${day}日`;
-            const enText = `${month.en} ${day}${getOrdinal(day)}`;
-            
-            return {
-                type: 'Date',
-                jpText: jpText,
-                displayText: displayText,
-                answer: enText,
-                distractors: generateDateDistractors(mIndex, day, months)
-            };
-        }
-        
-        function generateDateDistractors(correctMonthIdx, correctDay, monthsData) {
-            const arr = [];
-            while (arr.length < 3) {
-                const m = getRandomInt(0, 11);
-                const d = getRandomInt(1, 28);
-                if (m === correctMonthIdx && d === correctDay) continue;
-                const txt = `${monthsData[m].en} ${d}${getOrdinal(d)}`;
-                if (!arr.includes(txt)) arr.push(txt);
-            }
-            return arr;
-        }
-        
-        function generateFullDate() {
-            const year = getRandomInt(2020, 2030);
-            const month = getRandomInt(1, 12);
-            const maxDays = [31,28,31,30,31,30,31,31,30,31,30,31][month-1];
-            const day = getRandomInt(1, maxDays);
-            
-            const jpText = `${year}年${month}月${day}日`;
-            const displayText = jpText;
-            const monthNames = ["January","February","March","April","May","June",
-                              "July","August","September","October","November","December"];
-            const enText = `${monthNames[month-1]} ${day}${getOrdinal(day)}, ${year}`;
-            
-            return {
-                type: 'Full Date',
-                jpText: jpText,
-                displayText: displayText,
-                answer: enText,
-                distractors: generateFullDateDistractors(year, month, day, monthNames)
-            };
-        }
-        
-        function generateFullDateDistractors(year, month, day, monthNames) {
-            const arr = [];
-            while (arr.length < 3) {
-                const y = getRandomInt(year - 2, year + 2);
-                const m = getRandomInt(1, 12);
-                const d = getRandomInt(1, 28);
-                const txt = `${monthNames[m-1]} ${d}${getOrdinal(d)}, ${y}`;
-                if (!arr.includes(txt) && !(y === year && m === month && d === day)) {
-                    arr.push(txt);
-                }
-            }
-            return arr;
-        }
-        
-        function generateTime() {
-            const hour = getRandomInt(0, 23);
-            const minute = getRandomInt(0, 59);
-            
-            const jpText = `${hour}時${minute}分`;
-            const displayText = jpText;
-            const hour12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-            const ampm = hour < 12 ? 'AM' : 'PM';
-            const minStr = minute.toString().padStart(2, '0');
-            const enText = `${hour12}:${minStr} ${ampm}`;
-            
-            return {
-                type: 'Time',
-                jpText: jpText,
-                displayText: displayText,
-                answer: enText,
-                distractors: generateTimeDistractors(hour, minute)
-            };
-        }
-        
-        function generateTimeDistractors(correctHour, correctMinute) {
-            const arr = [];
-            while (arr.length < 3) {
-                const h = getRandomInt(0, 23);
-                const m = getRandomInt(0, 59);
-                const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-                const ampm = h < 12 ? 'AM' : 'PM';
-                const txt = `${h12}:${m.toString().padStart(2, '0')} ${ampm}`;
-                if (!arr.includes(txt) && !(h === correctHour && m === correctMinute)) {
-                    arr.push(txt);
-                }
-            }
-            return arr;
-        }
-        
-        function generateGenericCounter() {
-            const count = getRandomInt(1, 10);
-            const readings = ["ひとつ","ふたつ","みっつ","よっつ","いつつ",
-                            "むっつ","ななつ","やっつ","ここのつ","とお"];
-            
-            return {
-                type: 'Generic Counter (つ)',
-                jpText: readings[count - 1],
-                displayText: readings[count - 1],
-                answer: `${count} item${count > 1 ? 's' : ''}`,
-                distractors: generateCounterDistractors(count, 'items')
-            };
-        }
-        
-        function generatePeopleCounter() {
-            const count = getRandomInt(1, 20);
-            let jpText;
-            let displayText;
-            if (count === 1) {
-                jpText = "ひとり";
-                displayText = "一人 (ひとり)";
-            } else if (count === 2) {
-                jpText = "ふたり";
-                displayText = "二人 (ふたり)";
-            } else {
-                jpText = `${count}人`;
-                displayText = `${count}人`;
-            }
-            
-            return {
-                type: 'People Counter (人)',
-                jpText: jpText,
-                displayText: displayText,
-                answer: `${count} ${count === 1 ? 'person' : 'people'}`,
-                distractors: generateCounterDistractors(count, 'people')
-            };
-        }
-        
-        function generateCylindricalCounter() {
-            const count = getRandomInt(1, 20);
-            const jpText = `${count}本`;
-            const displayText = `${count}本`;
-            
-            return {
-                type: 'Cylindrical Counter (本)',
-                jpText: jpText,
-                displayText: displayText,
-                answer: `${count} cylindrical object${count > 1 ? 's' : ''}`,
-                distractors: generateCounterDistractors(count, 'cylindrical objects')
-            };
-        }
-        
-        function generateBookCounter() {
-            const count = getRandomInt(1, 20);
-            const jpText = `${count}冊`;
-            const displayText = `${count}冊`;
-            
-            return {
-                type: 'Book Counter (冊)',
-                jpText: jpText,
-                displayText: displayText,
-                answer: `${count} book${count > 1 ? 's' : ''}`,
-                distractors: generateCounterDistractors(count, 'books')
-            };
-        }
-        
-        function generateTimesCounter() {
-            const count = getRandomInt(1, 20);
-            const jpText = `${count}回`;
-            const displayText = `${count}回`;
-            
-            return {
-                type: 'Times Counter (回)',
-                jpText: jpText,
-                displayText: displayText,
-                answer: `${count} time${count > 1 ? 's' : ''}`,
-                distractors: generateCounterDistractors(count, 'times')
-            };
-        }
-        
-        function generateWeekday() {
-            const days = [
-                {jp: "月曜日", en: "Monday", kanji: "月曜日"},
-                {jp: "火曜日", en: "Tuesday", kanji: "火曜日"},
-                {jp: "水曜日", en: "Wednesday", kanji: "水曜日"},
-                {jp: "木曜日", en: "Thursday", kanji: "木曜日"},
-                {jp: "金曜日", en: "Friday", kanji: "金曜日"},
-                {jp: "土曜日", en: "Saturday", kanji: "土曜日"},
-                {jp: "日曜日", en: "Sunday", kanji: "日曜日"}
-            ];
-            
-            const day = days[getRandomInt(0, 6)];
-            
-            return {
-                type: 'Day of Week',
-                jpText: day.jp,
-                displayText: day.kanji,
-                answer: day.en,
-                distractors: days.filter(d => d.en !== day.en).map(d => d.en).slice(0, 3)
-            };
-        }
-        
-        function generateAge() {
-            const age = getRandomInt(1, 100);
-            const jpText = `${age}歳`;
-            const displayText = `${age}歳`;
-            
-            return {
-                type: 'Age (歳)',
-                jpText: jpText,
-                displayText: displayText,
-                answer: `${age} years old`,
-                distractors: generateCounterDistractors(age, 'years old')
-            };
-        }
-        
-        function generateMonth() {
-            const months = [
-                {jp: "1月", en: "January", kanji: "1月"},
-                {jp: "2月", en: "February", kanji: "2月"},
-                {jp: "3月", en: "March", kanji: "3月"},
-                {jp: "4月", en: "April", kanji: "4月"},
-                {jp: "5月", en: "May", kanji: "5月"},
-                {jp: "6月", en: "June", kanji: "6月"},
-                {jp: "7月", en: "July", kanji: "7月"},
-                {jp: "8月", en: "August", kanji: "8月"},
-                {jp: "9月", en: "September", kanji: "9月"},
-                {jp: "10月", en: "October", kanji: "10月"},
-                {jp: "11月", en: "November", kanji: "11月"},
-                {jp: "12月", en: "December", kanji: "12月"}
-            ];
-            
-            const month = months[getRandomInt(0, 11)];
-            
-            return {
-                type: 'Month',
-                jpText: month.jp,
-                displayText: month.kanji,
-                answer: month.en,
-                distractors: months.filter(m => m.en !== month.en).map(m => m.en).slice(0, 3)
-            };
-        }
-        
-        function generateCounterDistractors(correct, unit) {
-            const arr = [];
-            while (arr.length < 3) {
-                const val = getRandomInt(Math.max(1, correct - 5), correct + 5);
-                const txt = unit.includes('years old') ? `${val} ${unit}` : 
-                           `${val} ${val === 1 ? unit.replace(/s$/, '') : unit}`;
-                if (val !== correct && !arr.includes(txt)) {
-                    arr.push(txt);
-                }
-            }
-            return arr;
-        }
-        
-        // Generate question based on enabled types
-        function generateQuestion() {
-            const types = getEnabledTypes();
-            if (types.length === 0) {
-                alert('Please select at least one practice type');
-                return null;
-            }
-            
-            const type = types[getRandomInt(0, types.length - 1)];
-            
-            switch(type) {
-                case 'basic': return generateBasicNumber();
-                case 'date': return generateDate();
-                case 'fulldate': return generateFullDate();
-                case 'time': return generateTime();
-                case 'counter-generic': return generateGenericCounter();
-                case 'counter-people': return generatePeopleCounter();
-                case 'counter-hon': return generateCylindricalCounter();
-                case 'counter-satsu': return generateBookCounter();
-                case 'counter-kai': return generateTimesCounter();
-                case 'weekday': return generateWeekday();
-                case 'age': return generateAge();
-                case 'month': return generateMonth();
-                default: return generateBasicNumber();
-            }
-        }
-        
-        // Speech Functions
-        function speak(text, lang, rate = 0.9) {
-            return new Promise((resolve, reject) => {
-                if (!isRunning) {
-                    reject('Stopped');
-                    return;
-                }
-                
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = lang;
-                utterance.rate = rate;
-                
-                // Set voice based on language
-                if (lang.startsWith('ja')) {
-                    const voice = selectedJPVoice || availableVoices.find(v => v.lang.startsWith('ja'));
-                    if (voice) utterance.voice = voice;
-                } else {
-                    const voice = selectedENVoice || availableVoices.find(v => v.lang.startsWith('en'));
-                    if (voice) utterance.voice = voice;
-                }
-                
-                utterance.onstart = () => visualizer.classList.add('playing');
-                utterance.onend = () => {
-                    visualizer.classList.remove('playing');
-                    resolve();
-                };
-                utterance.onerror = () => {
-                    visualizer.classList.remove('playing');
-                    resolve();
-                };
-                
-                currentUtterance = utterance;
-                window.speechSynthesis.speak(utterance);
-            });
-        }
-        
-        async function wait(ms) {
-            if (!isRunning) return;
-            
-            timerBar.style.transition = `width ${ms}ms linear`;
-            void timerBar.offsetWidth;
-            timerBar.style.width = '100%';
-            
-            return new Promise(resolve => setTimeout(() => {
-                timerBar.style.transition = 'none';
-                timerBar.style.width = '0%';
-                resolve();
-            }, ms));
-        }
-        
-        // Main Quiz Loop
-        async function playRound() {
-            if (!isRunning) return;
-            
-            // Reset UI
-            optionsContainer.classList.remove('active');
-            questionDisplay.classList.remove('active');
-            optionCards.forEach(card => {
-                card.className = 'option-card';
-                card.querySelector('.option-text').innerText = '--';
-            });
-            
-            // Generate Question
-            const data = generateQuestion();
-            if (!data) {
-                isRunning = false;
-                return;
-            }
-            
-            statusText.innerText = data.type;
-            const modeText = shouldReadOptions ? "" : " (Skip Options)";
-            quizInfo.innerText = `Current Question Type: ${data.type}${modeText}`;
-            
-            // Display the Japanese text immediately
-            questionType.innerText = data.type;
-            questionText.innerText = data.displayText || data.jpText;
-            
-            // Adjust font size for longer text
-            if (data.displayText && data.displayText.length > 10) {
-                questionText.classList.add('small');
-            } else {
-                questionText.classList.remove('small');
-            }
-            
-            questionDisplay.classList.add('active');
-            
-            // Prepare options
-            let options = [data.answer, ...data.distractors];
-            shuffleArray(options);
-            const correctIndex = options.indexOf(data.answer);
-            
-            // Speak Japanese with selected speed
-            await speak(data.jpText, LANG_JP, jpSpeed);
-            if (!isRunning) return;
-            
-            // Show options
-            options.forEach((opt, idx) => {
-                optionCards[idx].querySelector('.option-text').innerText = opt;
-            });
-            optionsContainer.classList.add('active');
-            
-            // Read options only if the checkbox is checked
-            if (shouldReadOptions) {
-                const optionLabels = ['A', 'B', 'C', 'D'];
-                for (let i = 0; i < 4; i++) {
-                    if (!isRunning) return;
-                    optionCards[i].style.borderColor = "rgba(255,255,255,0.5)";
-                    await speak(`${optionLabels[i]}. ${options[i]}`, LANG_EN, enSpeed);
-                    optionCards[i].style.borderColor = "transparent";
-                }
-            } else {
-                // Just give a brief pause to look at options
-                await new Promise(r => setTimeout(r, 500));
-            }
-            
-            // Think time
-            statusText.innerText = "Think...";
-            await wait(waitTimeMs);
-            if (!isRunning) return;
-            
-            // Reveal answer with selected speed - ALWAYS read the answer
-            statusText.innerText = "Answer";
-            optionCards[correctIndex].classList.add('correct');
-            
-            // Always announce the answer, regardless of shouldReadOptions setting
-            const optionLabels = ['A', 'B', 'C', 'D'];
-            await speak(`The answer is ${optionLabels[correctIndex]}. ${data.answer}`, LANG_EN, enSpeed);
-            
-            if (!isRunning) return;
-            
-            // Short pause
-            await new Promise(r => setTimeout(r, 1500));
-            
-            // Continue
-            playRound();
-        }
-        
-        // Event Listeners
-        startBtn.addEventListener('click', () => {
-            if (isRunning) return;
-            
-            const types = getEnabledTypes();
-            if (types.length === 0) {
-                alert('Please select at least one practice type');
-                return;
-            }
-            
-            waitTimeMs = parseInt(document.getElementById('think-time').value) * 1000;
-            shouldReadOptions = readOptionsCheckbox.checked;
-            
-            // Update selected voices
-            selectedJPVoice = availableVoices.find(v => v.name === jpVoiceSelect.value) || null;
-            selectedENVoice = availableVoices.find(v => v.name === enVoiceSelect.value) || null;
-            
-            isRunning = true;
-            settingsPanel.classList.add('hidden');
-            questionDisplay.classList.remove('hidden');
-            visualizer.classList.remove('hidden');
-            optionsContainer.classList.remove('hidden');
-            timerContainer.classList.remove('hidden');
-            startBtn.classList.add('hidden');
-            stopBtn.classList.remove('hidden');
-            
-            window.speechSynthesis.cancel();
-            playRound();
-        });
-        
-        stopBtn.addEventListener('click', () => {
-            isRunning = false;
-            window.speechSynthesis.cancel();
-            
-            settingsPanel.classList.remove('hidden');
-            questionDisplay.classList.add('hidden');
-            visualizer.classList.add('hidden');
-            optionsContainer.classList.add('hidden');
-            timerContainer.classList.add('hidden');
-            startBtn.classList.remove('hidden');
-            stopBtn.classList.add('hidden');
-            
-            statusText.innerText = "Stopped";
-            quizInfo.innerText = "";
-            questionText.innerText = "--";
-            questionDisplay.classList.remove('active');
-            optionsContainer.classList.remove('active');
-            timerBar.style.width = '0%';
-            visualizer.classList.remove('playing');
-        });
-    </script>
+        setHint(data.warnings?.length ? `Note: ${data.warnings.join(' ')}` : '');
+        state = 'done';
+        setTimeout(() => { Dots.stop(); Dots.clear(); }, 900);
+      } catch (err) {
+        // A failed attempt doesn't use up the prompt: edit and try again.
+        clearInterval(timer);
+        statusEl.textContent = '';
+        Dots.stop();
+        setHint(`${err.message} Edit the prompt and try again.`, true);
+        state = 'idle';
+      } finally {
+        render();
+      }
+    }
+
+    generateBtn.addEventListener('click', generate);
+
+    $('newBtn').addEventListener('click', () => {
+      state = 'idle';
+      setTimeout(() => { if (state === 'idle') imgEl.removeAttribute('src'); }, 900);
+      promptEl.value = '';
+      $('count').textContent = '0';
+      refs = [];
+      renderRefs();
+      metaEl.textContent = '';
+      revisedEl.classList.add('hidden');
+      setHint(IDLE_HINT);
+      render();
+      promptEl.focus();
+    });
+
+    setHint(IDLE_HINT);
+    renderRefs();
+    render();
+  </script>
 </body>
 </html>
